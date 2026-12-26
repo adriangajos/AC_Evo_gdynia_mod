@@ -1,0 +1,14 @@
+# Trasa i pliki gry nie wchodza do historii repo, tylko do wydan
+*.kspkg
+*.kn5
+*.zip
+*.texture
+*.texturemips
+*.pb
+mods/
+wydanie/
+__pycache__/
+.venv/
+# notatki instalatora
+lista_torow.json
+pliki_*.json

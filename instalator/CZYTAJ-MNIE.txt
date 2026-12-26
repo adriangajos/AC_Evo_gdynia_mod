@@ -1,0 +1,30 @@
+GDYNIA do Assetto Corsa EVO
+Skwer Kosciuszki - Polanka Redlowska, 3,8 km, jazda na czas dowolna droga.
+Mod nieoficjalny, zrobiony przez fana. Nie pochodzi od KUNOS Simulazioni ani od miasta Gdynia.
+
+WERSJA TESTOWA. Instalator byl sprawdzony tylko na probnym pliku, jeszcze nie w prawdziwej grze.
+
+INSTALACJA
+1. Rozpakuj cale archiwum do zwyklego folderu. Nie uruchamiaj plikow ze srodka archiwum.
+2. Zamknij gre.
+3. Kliknij dwukrotnie ZAINSTALUJ.cmd. Windows moze ostrzec o nieznanym wydawcy: "Wiecej informacji" > "Uruchom mimo to".
+4. Uruchom gre ze Steama, wybierz Time Attack i trase "Trojmiasto Gdynia".
+
+CO ZMIENIA INSTALATOR
+- Kopiuje mod do Saved Games\ACE\mods (ok. 2 GB).
+- Dopisuje trase do listy torow na koncu pliku gry content.kspkg (ok. 65 MB). Niczego w nim nie nadpisuje.
+  Bez tego gra nie pokazuje dodanych tras. Regulamin gry nie pozwala zmieniac jej plikow bez zgody KUNOS,
+  wiec robisz to na wlasna odpowiedzialnosc.
+
+ZANIM ZAGRASZ ONLINE
+Uruchom ODINSTALUJ.cmd. Gra ze zmienionym plikiem moze zostac odrzucona przez serwer.
+
+PO AKTUALIZACJI GRY
+Uruchom SPRAWDZ.cmd. Jesli trasy nie ma na liscie, uruchom ZAINSTALUJ.cmd jeszcze raz.
+Nowa wersja gry moze wymagac nowej wersji moda.
+
+ODINSTALOWANIE
+Zamknij gre i uruchom ODINSTALUJ.cmd. Plik gry wraca do poprzedniej tresci, a pliki moda znikaja.
+Gdyby sie nie udalo: Steam > gra > Wlasciwosci > Zainstalowane pliki > Sprawdz spojnosc plikow gry.
+
+Zrodla danych i licencje: ZRODLA.md
