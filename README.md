@@ -2,7 +2,7 @@
 
 ![Gdynia, widok na Skwer Kościuszki](obrazy/gdynia.jpg)
 
-> **Wersja testowa.** Instalator był sprawdzony tylko na próbnym pliku, jeszcze nie w prawdziwej grze. Zmienia plik gry `content.kspkg`, więc na razie używaj go tylko, jeśli umiesz przywrócić pliki gry w Steamie. Paczki z trasą jeszcze tu nie ma, pojawi się w wydaniach po teście.
+> **Wersja testowa.** Instalacja, przejazd do mety i odinstalowanie udały się w prawdziwej grze, ale tylko na jednym komputerze. Instalator zmienia plik gry `content.kspkg`, więc używaj go tylko, jeśli umiesz przywrócić pliki gry w Steamie.
 
 Śródmieście Gdyni jako trasa do Assetto Corsa EVO. Startujesz na molo przy Skwerze Kościuszki, meta jest na Polance Redłowskiej. Liczy się czas, a drogę wybierasz sam: proponowana ma 3,8 km, a ulic do jazdy jest około 25 km.
 
@@ -45,6 +45,11 @@ Bez tego wpisu gra nie pokazuje dodanych tras. [Regulamin gry](https://store.ste
 | Instalator nie znajduje gry | Wklej ścieżkę folderu `Assetto Corsa EVO`, gdy o nią zapyta. |
 | Odinstalowanie się nie udaje | Steam > gra > Właściwości > Zainstalowane pliki > Sprawdź spójność plików gry. |
 
+## Znane ograniczenia
+
+- Trasa nie ma limitów toru, więc gra nie karze za ścinanie. Do dziennika gry trafia przez to dużo wpisów „No simulated reference found”. W jeździe nie przeszkadzają.
+- W mieście nie ma ruchu ulicznego.
+
 Błędy trasy zgłaszaj w zakładce [Issues](../../issues), najlepiej ze zrzutem ekranu i nazwą ulicy.
 
 ## Źródła i licencje
@@ -53,6 +58,6 @@ Lista źródeł jest w [ZRODLA.md](ZRODLA.md). Skrypty są na licencji [MIT](LIC
 
 ## English
 
-**Test version.** The installer has only been tested on a sample file, not in the real game yet. The track package is not published yet; it will appear in Releases after testing.
+**Test version.** Install, a full run and uninstall worked in the real game, but only on one computer so far.
 
 Fan-made street track of central Gdynia, Poland, for Assetto Corsa EVO. Download the zip from [Releases](../../releases), extract it, close the game and run `ZAINSTALUJ.cmd` (install). The track appears as **Trojmiasto Gdynia** in Time Attack. The installer appends a track-list entry to the end of the game's `content.kspkg`, which the game's EULA does not permit without KUNOS's consent, so use it at your own risk. `ODINSTALUJ.cmd` (uninstall) restores the file. Uninstall before playing online.

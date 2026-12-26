@@ -2,7 +2,7 @@ GDYNIA do Assetto Corsa EVO
 Skwer Kosciuszki - Polanka Redlowska, 3,8 km, jazda na czas dowolna droga.
 Mod nieoficjalny, zrobiony przez fana. Nie pochodzi od KUNOS Simulazioni ani od miasta Gdynia.
 
-WERSJA TESTOWA. Instalator byl sprawdzony tylko na probnym pliku, jeszcze nie w prawdziwej grze.
+WERSJA TESTOWA. Dziala w prawdziwej grze, ale sprawdzona tylko na jednym komputerze.
 
 INSTALACJA
 1. Rozpakuj cale archiwum do zwyklego folderu. Nie uruchamiaj plikow ze srodka archiwum.
