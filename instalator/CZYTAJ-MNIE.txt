@@ -11,7 +11,8 @@ INSTALACJA
 4. Uruchom gre ze Steama, wybierz Time Attack i trase "Trojmiasto Gdynia".
 
 CO ZMIENIA INSTALATOR
-- Kopiuje mod do Saved Games\ACE\mods (ok. 2 GB).
+- Kopiuje mod do Saved Games\ACE\mods (ok. 2 GB). Jesli sa tam juz inne pliki o tych samych nazwach,
+  przenosi je do Saved Games\ACE\mods_kopia_gdynia i oddaje przy odinstalowaniu.
 - Dopisuje trase do listy torow na koncu pliku gry content.kspkg (ok. 65 MB). Niczego w nim nie nadpisuje.
   Bez tego gra nie pokazuje dodanych tras. Regulamin gry nie pozwala zmieniac jej plikow bez zgody KUNOS,
   wiec robisz to na wlasna odpowiedzialnosc.

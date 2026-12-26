@@ -29,7 +29,7 @@ Nową wersję instalujesz tak samo, bez usuwania starej.
 
 ## Co instalator zmienia w grze
 
-- Kopiuje mod do `Saved Games\ACE\mods`.
+- Kopiuje mod do `Saved Games\ACE\mods`. Jeśli są tam już inne pliki o tych samych nazwach, przenosi je do `Saved Games\ACE\mods_kopia_gdynia` i oddaje przy odinstalowaniu.
 - Dopisuje trasę do listy torów na końcu pliku gry `content.kspkg`. Niczego w nim nie nadpisuje, a `ODINSTALUJ.cmd` przywraca plik do poprzedniej treści.
 
 Bez tego wpisu gra nie pokazuje dodanych tras. [Regulamin gry](https://store.steampowered.com/eula/3058630_eula_0) nie pozwala zmieniać jej plików bez zgody KUNOS, więc instalujesz mod na własną odpowiedzialność.

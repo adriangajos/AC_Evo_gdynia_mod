@@ -4,6 +4,7 @@
 #   SPRAWDZ.cmd       tylko pokazuje stan, niczego nie zmienia
 # Lista torow jest w pliku gry content.kspkg. Instalator nie nadpisuje zadnej jego czesci: dopisuje na koncu ok. 65 MB
 # (3 tabele i nowy spis tresci), a odinstalowanie ten koniec obcina.
+# Pliki o tych samych nazwach, ktorych nie wgral ten instalator, trafiaja do folderu mods_kopia_gdynia i wracaja przy odinstalowaniu.
 param(
     [ValidateSet('zainstaluj', 'odinstaluj', 'sprawdz')][string]$Co = 'sprawdz',
     [string]$Gra = '',      # folder gry, gdy instalator sam go nie znajdzie
@@ -234,16 +235,43 @@ function Cofnij-Liste([string]$pkg, [string]$nota) {
     return $null
 }
 
+# Lista plikow wgranych przez ten instalator (osobna zmienna: PowerShell 5.1 podaje tablice jako jeden obiekt).
+function Nasze-Pliki([string]$spis) {
+    if (-not (Test-Path -LiteralPath $spis)) { return }
+    $l = Get-Content -LiteralPath $spis -Raw -Encoding UTF8 | ConvertFrom-Json
+    foreach ($p in $l) { $p }
+}
+# Przenosi pliki z zachowaniem podfolderow. Istniejacego pliku nigdy nie nadpisuje. Zwraca liczbe przeniesionych.
+function Przenies([string]$z, [string]$do, [string[]]$wzgledne) {
+    $n = 0
+    foreach ($w in $wzgledne) {
+        $a = Join-Path $z $w; $b = Join-Path $do $w
+        if (-not (Test-Path -LiteralPath $a)) { continue }
+        if (Test-Path -LiteralPath $b) { throw "Nie przenosze $a, bo istnieje juz $b. Przenies jeden z nich w inne miejsce i sprobuj jeszcze raz." }
+        New-Item -ItemType Directory -Force -Path (Split-Path -Parent $b) | Out-Null
+        Move-Item -LiteralPath $a -Destination $b; $n++
+    }
+    $n
+}
+function Pliki-W([string]$folder) {
+    if (-not (Test-Path -LiteralPath $folder)) { return }
+    $f = (Resolve-Path -LiteralPath $folder).Path.TrimEnd('\', '/')
+    foreach ($p in Get-ChildItem -LiteralPath $f -Recurse -File) { $p.FullName.Substring($f.Length + 1) }
+}
+
 function Uruchom {
     $tor = Get-Content -LiteralPath (Join-Path $Tu 'tor.json') -Raw -Encoding UTF8 | ConvertFrom-Json
     $g = Znajdz-Gre; $pkg = Join-Path $g 'content.kspkg'; $m = Folder-Modow
     if (-not $Stan) { $script:Stan = Join-Path $env:LOCALAPPDATA 'GdyniaMod' }
     $nota = Join-Path $Stan 'lista_torow.json'; $spisPlikow = Join-Path $Stan ('pliki_' + $tor.id + '.json')
+    $kopia = $m.TrimEnd('\', '/') + '_kopia_gdynia'; $src = Join-Path $Tu 'mods'; $nowe = @(Pliki-W $src); $stare = @(Nasze-Pliki $spisPlikow)
+    $cudze = @($nowe | Where-Object { ($stare -notcontains $_) -and (Test-Path -LiteralPath (Join-Path $m $_)) })
     Write-Host "Gra:   $g"; Write-Host "Mody:  $m"; Write-Host "Mod:   $($tor.nazwa) $($tor.wersja)"; Write-Host ''
 
     if ($Co -eq 'sprawdz') {
         Write-Host ('Na liscie torow: ' + $(if ([Kspkg]::NaLiscie($pkg, $tor.id)) { 'tak' } else { 'nie' }))
-        Write-Host ('Pliki moda:      ' + $(if (Test-Path -LiteralPath $spisPlikow) { 'zainstalowane' } else { 'brak' }))
+        Write-Host ('Pliki moda:      ' + $(if (Test-Path -LiteralPath $spisPlikow) { 'zainstalowane' } elseif ($cudze) { 'sa, ale nie z tego instalatora' } else { 'brak' }))
+        if (Test-Path -LiteralPath $kopia) { Write-Host "Kopia wczesniejszych plikow: $kopia" }
         Write-Host ('Zmiana do cofniecia: ' + $(if (Test-Path -LiteralPath $nota) { 'tak' } else { 'nie' })); return
     }
     Sprawdz-CzyGraDziala
@@ -256,27 +284,32 @@ function Uruchom {
             if ([Kspkg]::NaLiscie($pkg, $tor.id)) { Write-Host 'Trasa jest nadal na liscie. W Steam: gra > Wlasciwosci > Zainstalowane pliki > Sprawdz spojnosc plikow gry, potem uruchom ODINSTALUJ jeszcze raz.' -ForegroundColor Yellow; exit 2 }
             Remove-Item -LiteralPath $nota
         } else { Write-Host "Lista torow: $r." }
-        if (Test-Path -LiteralPath $spisPlikow) {
-            $lista = Get-Content -LiteralPath $spisPlikow -Raw -Encoding UTF8 | ConvertFrom-Json   # osobno: PowerShell 5.1 podaje tablice jako jeden obiekt
-            foreach ($p in $lista) { $c = Join-Path $m $p; if (Test-Path -LiteralPath $c) { Remove-Item -LiteralPath $c } }
-            Remove-Item -LiteralPath $spisPlikow
+        foreach ($p in $stare) { $c = Join-Path $m $p; if (Test-Path -LiteralPath $c) { Remove-Item -LiteralPath $c } }
+        if (Test-Path -LiteralPath $spisPlikow) { Remove-Item -LiteralPath $spisPlikow }
+        if (Test-Path -LiteralPath $kopia) {
+            $n = Przenies $kopia $m @(Pliki-W $kopia); Remove-Item -LiteralPath $kopia -Recurse
+            Write-Host "Przywrocone wczesniejsze pliki: $n."
         }
+        if ([Kspkg]::NaLiscie($pkg, $tor.id)) { Write-Host 'Trasa zostaje na liscie torow, bo dopisal ja inny program.' -ForegroundColor Yellow }
         Write-Host 'Gotowe, mod jest odinstalowany.' -ForegroundColor Green; return
     }
 
     # --- instalacja
-    $src = Join-Path $Tu 'mods'; $baza = (Resolve-Path -LiteralPath $src).Path.TrimEnd('\', '/')
-    $pliki = @(Get-ChildItem -LiteralPath $src -Recurse -File)
-    if (-not $pliki) { throw 'Brak folderu "mods" obok instalatora. Rozpakuj cala paczke, nie uruchamiaj jej ze srodka archiwum.' }
+    if (-not $nowe) { throw 'Brak folderu "mods" obok instalatora. Rozpakuj cala paczke, nie uruchamiaj jej ze srodka archiwum.' }
     $r = Cofnij-Liste $pkg $nota    # nowa wersja: najpierw zdejmujemy stary wpis
     if ($null -eq $r) { if ([Kspkg]::NaLiscie($pkg, $tor.id)) { Write-Host 'Po instalacji inny program zmienil plik gry; trasa jest juz na liscie, wiec lista zostaje bez zmian.' -ForegroundColor Yellow } else { Remove-Item -LiteralPath $nota } }
-    $nowe = @()
-    Write-Host "Kopiuje pliki ($([math]::Round(($pliki | Measure-Object Length -Sum).Sum / 1MB)) MB)..."
-    foreach ($p in $pliki) {
-        $w = $p.FullName.Substring($baza.Length + 1); $c = Join-Path $m $w; $nowe += $w
-        New-Item -ItemType Directory -Force -Path (Split-Path -Parent $c) | Out-Null
-        Copy-Item -LiteralPath $p.FullName -Destination $c -Force
+    if ($cudze) {
+        $n = Przenies $m $kopia $cudze
+        Write-Host "W folderze modow byly juz pliki o tych nazwach ($n). Przenioslem je do $kopia, wroca przy odinstalowaniu." -ForegroundColor Yellow
     }
+    # Spis powstaje przed kopiowaniem, zeby odinstalowanie usunelo tez pliki z przerwanej instalacji.
+    ConvertTo-Json -InputObject @(@($stare) + $nowe | Select-Object -Unique) | Set-Content -LiteralPath $spisPlikow -Encoding UTF8
+    Write-Host "Kopiuje pliki ($([math]::Round((Get-ChildItem -LiteralPath $src -Recurse -File | Measure-Object Length -Sum).Sum / 1MB)) MB)..."
+    foreach ($w in $nowe) {
+        $c = Join-Path $m $w; New-Item -ItemType Directory -Force -Path (Split-Path -Parent $c) | Out-Null
+        Copy-Item -LiteralPath (Join-Path $src $w) -Destination $c -Force
+    }
+    foreach ($w in $stare) { $c = Join-Path $m $w; if (($nowe -notcontains $w) -and (Test-Path -LiteralPath $c)) { Remove-Item -LiteralPath $c } }   # pliki starszej wersji
     ConvertTo-Json -InputObject @($nowe) | Set-Content -LiteralPath $spisPlikow -Encoding UTF8
     if (Test-Path -LiteralPath (Join-Path $m 'ac2evo_tracks_registry.kspkg')) { Write-Host 'Uwaga: w folderze modow jest ac2evo_tracks_registry.kspkg z konwertera ac2evo. Moze ukrywac te trase na liscie.' -ForegroundColor Yellow }
 
